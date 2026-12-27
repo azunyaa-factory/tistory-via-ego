@@ -94,7 +94,7 @@ Posts are published privately unless you say public. You can also set the thumbn
 
 Alt text for uploaded photos cannot contain `"`, `&`, `<` or `>`, because Tistory escapes them twice. If you publish a saved draft yourself, check its featured image first.
 
-The skill also includes read-only tools for [archiving](skills/tistory-via-ego/references/data.md), [accessibility](skills/tistory-via-ego/references/frontend.md) and [SEO, ads and Lighthouse](skills/tistory-via-ego/references/seo.md).
+The skill also includes read-only tools for [archiving](skills/tistory-via-ego/references/data.md), [spotting comments that AI may have written](skills/tistory-via-ego/references/comments.md), [accessibility](skills/tistory-via-ego/references/frontend.md) and [SEO, ads and Lighthouse](skills/tistory-via-ego/references/seo.md).
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: tistory-via-ego
 license: MIT
-description: "티스토리 글쓰기, 미리보기와 임시저장, 분류 추가, 글 보관과 검색, 본문 검사, SEO·광고 진단에 사용한다. 발행과 기존 글 수정은 사용자가 켠 블로그에서만 한다. Use for Tistory posts, drafts, archives and read-only SEO audits with Ego Browser."
+description: "티스토리 글쓰기, 미리보기와 임시저장, 분류 추가, 글 보관과 검색, AI가 쓴 듯한 댓글 고르기, 본문 검사, SEO·광고 진단에 사용한다. 발행과 기존 글 수정은 사용자가 켠 블로그에서만 한다. Use for Tistory posts, drafts, archives, likely AI-written comment checks and read-only SEO audits with Ego Browser."
 ---
 
 # Tistory via Ego
@@ -15,6 +15,7 @@ description: "티스토리 글쓰기, 미리보기와 임시저장, 분류 추�
 | 임시저장 목록, 블로그 글·목록·통계 읽기, 글 수집 | [조회](references/ego.md) |
 | 사진 묶기, 파일 첨부, 저장된 서식, 맞춤법 | [개별 조작](references/media.md) |
 | 모아 둔 글 검색, 문체 통계, 내보내기 | [보관](references/data.md) |
+| 새 댓글 모으기, AI가 쓴 듯한 댓글 고르기, 내 판정 적기 | [댓글 판별](references/comments.md) |
 | 본문 HTML·접근성·스킨 구조 검사 | [본문 검사](references/frontend.md) |
 | 검색 노출, 모바일 주소, AdSense, 속도 | [SEO·광고 진단](references/seo.md) |
 
