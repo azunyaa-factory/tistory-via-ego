@@ -4,8 +4,7 @@ import path from 'node:path';
 
 const BEFORE_LLM = '2022-11-30'; // ChatGPT 공개일. 이전 댓글은 LLM이 쓴 것이 아니다
 const WORKERS = 4;       // 더 늘리면 티스토리가 거절한다(HTTP 429)
-const RECENT = 60;       // 평소에는 최근 글 60편과 요즘 댓글이 달린 글만 읽는다
-const FULL_EVERY = 7;    // 며칠마다 모든 글을 읽는지
+const POSTS = 60;        // 따로 정하지 않으면 최근 글 60편만 읽는다
 const ARTICLE = 3000;
 
 export const GUIDE = `[판별 기준]
@@ -81,12 +80,14 @@ function* flatten(post, items, now, parent = null) {
 }
 
 export class Box {
-  // folder: 자료 폴더, blog: 블로그 주소, since: 이날부터의 댓글을 판별(비우면 최근 30일)
-  constructor({ folder, blog, since }) {
+  // folder: 자료 폴더, blog: 블로그 주소, since: 이날부터의 댓글(비우면 최근 30일), posts: 최근 글 몇 편까지(비우면 60, 0이면 모두)
+  constructor({ folder, blog, since, posts }) {
     if (!folder) throw new Error('자료를 둘 폴더가 비어 있습니다.');
     this.blog = blogAddress(blog);
     this.since = oneLine(since) || today(new Date(Date.now() - 30 * 864e5));
     if (!/^\d{4}-\d{2}-\d{2}$/.test(this.since)) throw new Error('시작 날짜는 2026-12-20처럼 적어 주세요.');
+    this.posts = oneLine(posts) === '' ? POSTS : Number(posts);
+    if (!Number.isInteger(this.posts) || this.posts < 0) throw new Error('최근 글 수는 60처럼 숫자로 적어 주세요. 0은 모든 글입니다.');
     this.dir = path.join(folder, new URL(this.blog).host.replace(':', '_'));
     fs.mkdirSync(this.dir, { recursive: true });
   }
@@ -111,42 +112,43 @@ export class Box {
     fs.appendFileSync(this.file(name), old + rows.map((r) => head.map((h) => oneLine(r[h])).join('\t') + '\n').join(''));
   }
 
-  async thread(post, known, full) {
+  // 최신 댓글부터 읽다가 시작일 이전이거나 모두 아는 댓글이 나오면 멈춘다
+  async thread(post, known, again) {
     const rows = [];
     for (let start = ''; ;) {
       const { data } = JSON.parse(await get(`${this.blog}/m/api/${post}/comment${start}`));
       const page = [...flatten(post, data.items, new Date())];
       rows.push(...page);
-      if (data.isLast || !data.items.length || (!full && page.every((r) => known.has(r.id)))) return rows;
+      if (data.isLast || !data.items.length || page.every((r) => r.written < this.since || (!again && known.has(r.id)))) return rows;
       start = `?startId=${data.nextId}`;
     }
   }
 
-  // 정한 시간 안에서 읽고, 남으면 다음 호출이 이어받는다
-  async collect({ seconds = 25, full = false } = {}) {
+  // 정한 범위의 글만 최근 것부터 읽는다. 시간이 모자라면 다음 호출이 이어받는다
+  async collect({ seconds = 25 } = {}) {
     const end = Date.now() + seconds * 1000;
     const known = this.comments();
-    const state = this.json('state.json', { numbers: {}, pending: [], full: true, lastFull: '' });
-    if (!state.pending.length || (full && !state.full)) {
+    const state = this.json('state.json', {});
+    const numbers = state.numbers ?? {};
+    const same = state.since === this.since && state.posts === this.posts;
+    const again = same ? Boolean(state.again) : !(state.since <= this.since); // 시작일을 앞당기면 아는 댓글에서 멈추지 않는다
+    let jobs = same ? state.pending ?? [] : [];
+    if (!jobs.length) {
       const map = await get(`${this.blog}/sitemap.xml`);
       const paths = [...map.matchAll(/<loc>\s*https?:\/\/[^/<]+\/(\d+|entry\/[^<\s]+)\s*<\/loc>/g)].map((m) => m[1]);
       if (!paths.length) throw new Error('공개된 글을 찾지 못했습니다. 티스토리 블로그 주소인지 확인해 주세요.');
-      const number = (p) => state.numbers[p] ?? (Number(p) || Infinity); // 번호를 모르는 글은 먼저 읽는다
-      const all = [...new Set(paths)].sort((a, b) => number(b) - number(a) || 0);
-      const ago = (days) => today(new Date(Date.now() - days * 864e5));
-      state.full = full || state.lastFull <= ago(FULL_EVERY);
-      const busy = new Set([...known.values()].filter((r) => r.written >= ago(60)).map((r) => r.post));
-      state.pending = state.full ? all : all.filter((p, i) => i < RECENT || busy.has(number(p)));
+      // 숫자 주소는 번호 순서, 문자 주소는 티스토리가 준 순서
+      jobs = [...new Set(paths)].sort((a, b) => (Number(b) || 0) - (Number(a) || 0)).slice(0, this.posts || undefined);
     }
-    const jobs = state.pending, left = [], failed = [];
+    const left = [], failed = [];
     let added = 0, next = 0;
     const work = async () => {
       while (next < jobs.length) {
         const p = jobs[next++];
         if (Date.now() > end) { left.push(p); continue; }
         try {
-          if (!/^\d+$/.test(p)) state.numbers[p] ??= Number(/"entryId":(\d+)/.exec(await get(`${this.blog}/${p}`))[1]);
-          for (const r of await this.thread(state.numbers[p] ?? Number(p), known, state.full)) {
+          if (!/^\d+$/.test(p)) numbers[p] ??= Number(/"entryId":(\d+)/.exec(await get(`${this.blog}/${p}`))[1]);
+          for (const r of await this.thread(numbers[p] ?? Number(p), known, again)) {
             if (!known.has(r.id)) { known.set(r.id, r); added++; } // 처음 읽은 글을 지킨다
           }
         } catch (e) {
@@ -156,13 +158,10 @@ export class Box {
       }
     };
     await Promise.all(Array.from({ length: WORKERS }, work));
-    if (state.full && !left.length) state.lastFull = today();
-    const range = state.full ? '모든 글' : '최근 글';
-    state.pending = left;
     this.write('comments.jsonl', [...known.values()].sort((a, b) => a.id - b.id).map((r) => JSON.stringify(r) + '\n').join(''));
-    this.write('state.json', JSON.stringify(state));
+    this.write('state.json', JSON.stringify({ since: this.since, posts: this.posts, again: again && left.length > 0, pending: left, numbers }));
     const visitors = [...known.values()].filter((r) => !r.owner);
-    return { range, read: jobs.length - left.length, left: left.length, added, comments: known.size, visitors: visitors.length,
+    return { since: this.since, posts: this.posts, read: jobs.length - left.length, left: left.length, added, comments: known.size, visitors: visitors.length,
       target: visitors.filter((r) => r.written >= this.since).length, beforeLLM: visitors.filter((r) => r.written < BEFORE_LLM).length, failed };
   }
 
@@ -184,7 +183,7 @@ export class Box {
     const all = [...known.values()].filter((r) => !r.owner);
     const waiting = all.filter((r) => r.written >= this.since && !guesses.has(r.id) && !labels.has(r.id)).sort((a, b) => a.post - b.post || a.id - b.id);
     const todo = waiting.slice(0, limit);
-    if (!todo.length) return '새로 볼 댓글이 없다. results로 지금까지의 결과를 보여 준다.';
+    if (!todo.length) return '새로 볼 댓글이 없다.';
     const out = [GUIDE];
     const missed = (l) => { const g = guesses.get(Number(l.id)); return Boolean(g) && (g.score >= 60) !== (l.verdict === 'AI'); }; // 지난번에 틀린 사례를 먼저 보여 준다
     const examples = [...labels.values()].filter((l) => l.verdict !== '모름').sort((a, b) => missed(b) - missed(a) || (b.sure === '확실') - (a.sure === '확실') || b.date.localeCompare(a.date));

@@ -555,15 +555,15 @@ const TASKS = {
   ],
   // Gather public comments and keep the agent's estimates apart from the user's own verdicts.
   comments: [
-    ['site', 'store', 'since', 'full', 'model', 'guesses', 'labels', 'results'],
-    async ({ site, store, since, full, model, guesses, labels, results }) => {
+    ['site', 'store', 'since', 'posts', 'model', 'guesses', 'labels', 'results'],
+    async ({ site, store, since, posts, model, guesses, labels, results }) => {
       check(store, '빠진 항목: store')
       check([guesses, labels, results].filter(Boolean).length < 2, 'guesses, labels, results 중 하나만 쓰세요')
-      const box = new Box({ folder: store, blog: origin(site), since })
+      const box = new Box({ folder: store, blog: origin(site), since, posts })
       if (guesses) return { done: box.saveGuesses(model, guesses) }
       if (labels) return { done: box.saveLabels(labels) }
       if (results) return { results: box.results() }
-      const { read, left, added, target, failed } = await box.collect({ full: full === true })
+      const { read, left, added, target, failed } = await box.collect()
       return { read, left, added, target, ...(failed.length && { failed }), packet: await box.packet() }
     },
   ],
