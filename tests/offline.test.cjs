@@ -346,7 +346,7 @@ test('comments are gathered, judged and compared with the user', async (t) => {
     }),
   }
   globalThis.fetch = async (url) => new Response(pages[url.slice(SITE.length)])
-  const base = { do: 'comments', site: SITE, store: 'store', since: '2026-01-01' }
+  const base = { do: 'comments', site: SITE, store: 'store', since: '2026-01-01', posts: 10 }
   const first = await d.run(base)
   assert.deepEqual([first.ok, first.read, first.left, first.added], [true, 1, 0, 1])
   assert.match(first.packet, /흙을 갈았다[^]*<댓글 id=2/)
@@ -359,6 +359,7 @@ test('comments are gathered, judged and compared with the user', async (t) => {
     [{ labels: [{ id: 9, verdict: 'AI', sure: '확실' }] }, /없는 번호: 9/],
     [{ guesses: [], results: true }, /하나만/],
     [{ store: undefined }, /빠진 항목: store/],
+    [{ posts: -1 }, /최근 글 수/],
   ]) {
     const r = await d.run({ ...base, ...extra })
     assert.equal(r.ok, false)
