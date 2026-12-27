@@ -1,7 +1,7 @@
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
 const { JSDOM } = require('jsdom')
-const { mkdtemp, writeFile, readFile, utimes, rm } = require('node:fs/promises')
+const { mkdir, mkdtemp, writeFile, readFile, utimes, rm } = require('node:fs/promises')
 const { tmpdir } = require('node:os')
 const { join } = require('node:path')
 const root = '../skills/tistory-via-ego/scripts/'
@@ -2468,4 +2468,94 @@ test('a move between two categories of the same name is left to the user', async
   await assert.rejects(pickCategory(p, '여행/물 주기'), /직접 바꿔/)
   assert.equal(await pickCategory(p, '여행/바다'), '바다')
   assert.equal(await pickCategory(p, '여행/물 주기'), '물 주기')
+})
+
+const trash = require(root + 'trash.mjs')
+trash.timing.pace = 0
+// The comment page and its trash, drawn from invented comments, two to a page.
+function commentPage(t, rows, { stuck, vanish } = {}) {
+  const kept = { comments: rows, trash: [] }
+  const dom = new JSDOM('<div id="mArticle"></div>', { url: site + '/manage/comments', runScripts: 'outside-only' })
+  const w = dom.window,
+    d = w.document
+  t.after(() => w.close())
+  Object.defineProperty(w.HTMLElement.prototype, 'innerText', { get() { return this.textContent } })
+  let kind, page
+  const draw = () => {
+    const all = kept[kind]
+    d.querySelector('#mArticle').innerHTML =
+      all.slice(page * 2 - 2, page * 2).map((x) => `<li><input id="${x.id}" type="checkbox"><div class="post_cont"><span class="txt_info">2026-01-31 10:00</span><a class="link_cont" href="/42#comment${x.id}">${x.text}</a></div><div class="info_btn"><a>답글</a><a>차단</a><a>${x.paid ? '삭제' : '휴지통'}</a></div></li>`).join('') +
+      (all.length > page * 2 ? `<a href="?page=${page + 1}">다음</a>` : '') + (all.length ? '' : '댓글이 없습니다')
+  }
+  const p = {
+    presses: [],
+    kept,
+    url: async () => w.location.href,
+    goto: async (url) => {
+      dom.reconfigure({ url })
+      kind = new URL(url).pathname.endsWith('/trash') ? 'trash' : 'comments'
+      page = Number(new URL(url).searchParams.get('page') || 1)
+      draw()
+    },
+    info: async () => ({}),
+    evaluate: async (fn, arg) => w.eval('(' + fn.toString() + ')')(arg),
+    waitForFunction: async (fn, arg) => assert.ok(await p.evaluate(fn, arg), 'unmet wait'),
+    hover: async () => {},
+    click: async (s) => {
+      const el = d.querySelector(s)
+      assert.equal(el.textContent, '휴지통')
+      const id = Number(el.closest('li').querySelector('input').id)
+      p.presses.push(id)
+      if (stuck) return {}
+      const [row] = kept.comments.splice(kept.comments.findIndex((x) => x.id === id), 1)
+      if (!vanish) kept.trash.unshift(row)
+      draw()
+      return {}
+    },
+  }
+  return p
+}
+test('only picked comments go to the trash, once each, and the trash is looked at', async (t) => {
+  const made = () => [5, 4, 3, 2, 1].map((id) => ({ id, text: '댓글 ' + id, ...(id === 3 && { paid: true }) }))
+  const known = new Map(made().map((x) => [x.id, { ...x, post: 42, name: '가', written: '2026-01-31 10:00', parent: x.id === 5 ? 4 : null, owner: x.id === 5 }]))
+  const pick = (...ids) => trash.pickComments(ids, known)
+  assert.deepEqual(pick(4, 4, 1).map((x) => [x.id, x.replies]), [[4, 1], [1, undefined]])
+  assert.throws(() => pick(9), /없는 번호: 9/)
+  assert.throws(() => pick(5), /글쓴이의 댓글/)
+  assert.throws(() => pick(), /1개에서 50개/)
+  assert.notEqual(trash.codeOf(site, pick(1)), trash.codeOf(site, pick(1, 2)))
+
+  let p = commentPage(t, made())
+  await trash.findComments(p, site, pick(4, 1))
+  assert.deepEqual(p.presses, [])
+  const told = []
+  assert.deepEqual(await trash.trashComments(p, site, pick(4, 1), (id) => told.push(id)), [1, 4])
+  assert.deepEqual([p.presses, told, p.kept.comments.map((x) => x.id), p.kept.trash.map((x) => x.id)], [[1, 4], [1, 4], [5, 3, 2], [4, 1]])
+  await assert.rejects(trash.findComments(p, site, pick(1)), /찾지 못했습니다: 1/)
+
+  // A paid comment's button deletes for good, so it is never pressed.
+  p = commentPage(t, made())
+  await assert.rejects(trash.trashComments(p, site, pick(3)), { code: 'TRASH_UNSURE', message: /옮기기 전에/ })
+  assert.deepEqual(p.presses, [])
+  // The page shows other words under the same id.
+  p = commentPage(t, made().map((x) => ({ ...x, text: '다른 말' })))
+  await assert.rejects(trash.findComments(p, site, pick(1)), /내용이 모아 둔 것과 다릅니다/)
+  // An unclear result stops the rest.
+  p = commentPage(t, made(), { stuck: true })
+  await assert.rejects(trash.trashComments(p, site, pick(4, 1)), { code: 'TRASH_UNSURE', message: /이미 옮긴 댓글: 없음/ })
+  assert.deepEqual(p.presses, [1])
+  p = commentPage(t, made(), { vanish: true })
+  await assert.rejects(trash.trashComments(p, site, pick(1)), { code: 'TRASH_UNSURE', message: /휴지통에서 찾지 못했습니다: 1/ })
+})
+test('comments stay where they are until the blog is switched on and the user agrees', async (t) => {
+  const { job } = require(root + 'job.mjs')
+  for (const settings of [undefined, { edit: true, publish: true }, { comments: true }]) {
+    const b = await liveBlog(t, settings)
+    const file = join(b.dir, 'comments.json')
+    const store = join(b.dir, 'store', new URL(site).host)
+    await mkdir(store, { recursive: true })
+    await writeFile(join(store, 'comments.jsonl'), JSON.stringify({ id: 1, post: 42, parent: null, written: '2026-01-31 10:00', owner: false, name: '가', home: '', text: '댓글' }) + '\n')
+    await writeFile(file, JSON.stringify({ do: 'comments', site, store: join(b.dir, 'store'), since: '2026-01-01', trash: [1], ...(settings?.comments && { confirm: 'wrong' }) }))
+    assert.equal((await job(file)).code, settings?.comments ? 'CONFIRM_AGAIN' : 'SWITCHED_OFF')
+  }
 })
