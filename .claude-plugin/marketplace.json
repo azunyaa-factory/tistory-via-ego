@@ -1,7 +1,7 @@
 {
   "name": "tistory-via-ego",
   "description": "티스토리 글쓰기 스킬",
-  "owner": { "name": "azucatoku" },
+  "owner": { "name": "azunyaa" },
   "plugins": [
     {
       "name": "tistory-via-ego",
