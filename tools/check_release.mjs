@@ -47,6 +47,7 @@ const FILES = [
     'scripts/html.mjs',
     'scripts/archive.mjs',
     'scripts/comments.mjs',
+    'scripts/examples.mjs',
     'scripts/screen.mjs',
     'scripts/trash.mjs',
     'scripts/frontend.mjs',

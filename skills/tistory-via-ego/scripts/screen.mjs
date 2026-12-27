@@ -164,7 +164,7 @@ article{padding:24px 0;border-bottom:1px solid var(--hair)}
 .pick{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:6px;align-items:center}.pick label{margin-left:auto;display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;color:var(--text);cursor:pointer}
 input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--ink)}
 details{margin-top:30px}summary{min-height:44px;display:flex;align-items:center;color:var(--text);font-size:14px;cursor:pointer}summary:hover{color:var(--ink)}
-.notice{margin:0;padding:18px 0;border-bottom:1px solid var(--hair);font-size:14px;color:var(--control)}.notice a{color:var(--ink);text-underline-offset:4px}
+.notice{margin:0;padding:18px 0;border-bottom:1px solid var(--hair);font-size:14px;color:var(--control)}.notice p{margin:0}.notice p+p{margin-top:8px;color:var(--ink)}.notice a{color:var(--ink);text-underline-offset:4px}
 .foot{display:flex;flex-wrap:wrap;gap:0 30px;margin-top:30px}
 @media(max-width:560px){main{padding-top:36px}.sum{display:block}.sum p{margin-top:4px}.two{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -176,7 +176,7 @@ details{margin-top:30px}summary{min-height:44px;display:flex;align-items:center;
 <div class="quick" role="group" aria-label="기간"><button type="button" data-days="7">최근 일주일</button><button type="button" data-days="30">최근 한 달</button><button type="button" data-days="90">최근 석 달</button></div>
 <p class="error" id="error" role="alert" hidden></p><button class="go">조사하기</button></form>
 <section id="work" hidden aria-live="polite"><ol class="steps"><li id="s1"></li><li id="s2"></li></ol><p class="lead" id="hint"></p></section>
-<section id="result" hidden><div class="sum"><h2 id="title"></h2><p id="range"></p></div><p class="notice" id="notice"></p><div id="high"></div><details id="lowbox"><summary id="lowname"></summary><div id="low"></div></details>
+<section id="result" hidden><div class="sum"><h2 id="title"></h2><p id="range"></p></div><div class="notice" id="notice"></div><div id="high"></div><details id="lowbox"><summary id="lowname"></summary><div id="low"></div></details>
 <div class="foot"><button id="trash" hidden>고른 댓글을 휴지통으로 옮기기</button><button id="more" hidden></button><button id="back">다른 블로그나 기간 보기</button></div><p class="lead" id="sent" role="status"></p></section>
 </main><script>
 const $=(s)=>document.querySelector(s);let S={},drawn='',busy=false;const picked=new Set();
@@ -207,9 +207,9 @@ function draw(){const k=JSON.stringify(S);if(k===drawn)return;const before=drawn
   $('#title').textContent=S.total?(hi.length?'AI일 가능성이 높은 댓글 '+hi.length+'개':'가능성이 높은 댓글이 없습니다'):'이 기간에는 댓글이 없습니다';
   $('#range').textContent=S.since+'부터 · 댓글 '+S.total+'개';$('#high').replaceChildren(...hi.map(card));$('#lowbox').hidden=!lo.length;$('#lowname').textContent='가능성이 낮은 댓글 '+lo.length+'개 보기';$('#low').replaceChildren(...lo.map(card));
   $('#more').hidden=!S.left;$('#more').textContent='남은 댓글 '+S.left+'개도 보기';$('#trash').hidden=!S.trash||!S.rows.length;count();if(before!=='result')$('#sent').textContent=''}
- const n=$('#notice');n.hidden=!S.total;n.replaceChildren('숫자는 AI가 썼을 가능성을 100점 만점으로 추정한 것입니다. 정중하게 쓴 사람의 댓글도 높게 나올 수 있으니 직접 읽고 판단해 주세요. ');
- if(!S.trash)n.append('이 도구는 댓글을 지우지 않습니다. 고른 댓글을 휴지통으로 옮기고 싶다면 ',el('a',{href:'https://github.com/azunyaa-factory/tistory-via-ego',target:'_blank',rel:'noopener',textContent:'Tistory via Ego'}),'를 참고하세요.');
- else n.append('휴지통으로 옮긴 댓글은 티스토리의 댓글 휴지통에서 복구할 수 있습니다.')}
+ const n=$('#notice');n.hidden=!S.total;const more=el('p');n.replaceChildren(el('p',{},'숫자는 AI가 썼을 가능성을 추정한 점수입니다. 정중한 사람의 댓글도 높게 나올 수 있으니 직접 읽고 판단해 주세요.'),more);
+ if(!S.trash)more.append('이 댓글들, 하나씩 지우기 번거로우시다면 ',el('a',{href:'https://github.com/azunyaa-factory/tistory-via-ego',target:'_blank',rel:'noopener',textContent:'Tistory via Ego'}),'를 써 보세요. 고른 댓글을 한 번에 휴지통으로 옮기고(1.6.0부터), 글쓰기와 미리보기, 임시저장까지 Claude에게 맡길 수 있어요.');
+ else more.append('휴지통으로 옮긴 댓글은 티스토리의 댓글 휴지통에서 복구할 수 있습니다.')}
 let lost=0;async function tick(){if(!busy)try{const s=await call('state');lost=0;if(!busy){S=s;draw()}}catch{if(++lost===3){$('#work').hidden=false;$('#hint').textContent='화면과 연결이 끊겼습니다. 대화로 돌아가 “화면 다시 열어 줘”라고 말해 주세요.'}}setTimeout(tick,1500)}tick();
 </script></body></html>`;
 
