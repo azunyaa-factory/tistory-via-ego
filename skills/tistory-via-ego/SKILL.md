@@ -1,7 +1,7 @@
 ---
 name: tistory-via-ego
 license: MIT
-description: "티스토리 글쓰기, 미리보기와 임시저장, 분류 추가, 글 보관과 검색, AI가 쓴 듯한 댓글 고르기, 본문 검사, SEO·광고 진단에 사용한다. 발행과 기존 글 수정은 사용자가 켠 블로그에서만 한다. Use for Tistory posts, drafts, archives, likely AI-written comment checks and read-only SEO audits with Ego Browser."
+description: "티스토리 글쓰기, 미리보기와 임시저장, 분류 추가, 글 보관과 검색, AI가 쓴 듯한 댓글 고르기와 고른 댓글 휴지통으로 옮기기, 본문 검사, SEO·광고 진단에 사용한다. 발행, 기존 글 수정, 댓글 옮기기는 사용자가 켠 블로그에서만 한다. Use for Tistory posts, drafts, archives, likely AI-written comment checks and read-only SEO audits with Ego Browser."
 ---
 
 # Tistory via Ego
@@ -15,7 +15,7 @@ description: "티스토리 글쓰기, 미리보기와 임시저장, 분류 추�
 | 임시저장 목록, 블로그 글·목록·통계 읽기, 글 수집 | [조회](references/ego.md) |
 | 사진 묶기, 파일 첨부, 저장된 서식, 맞춤법 | [개별 조작](references/media.md) |
 | 모아 둔 글 검색, 문체 통계, 내보내기 | [보관](references/data.md) |
-| 새 댓글 모으기, AI가 쓴 듯한 댓글 고르기, 내 판정 적기 | [댓글 판별](references/comments.md) |
+| 새 댓글 모으기, AI가 쓴 듯한 댓글 고르기, 내 판정 적기, 댓글 판별 화면, 고른 댓글 휴지통으로 옮기기 | [댓글 판별](references/comments.md) |
 | 본문 HTML·접근성·스킨 구조 검사 | [본문 검사](references/frontend.md) |
 | 검색 노출, 모바일 주소, AdSense, 속도 | [SEO·광고 진단](references/seo.md) |
 
@@ -34,8 +34,8 @@ ego-browser nodejs -e "await (await import('file:///스킬폴더/scripts/job.mjs
 
 ## 지킬 것
 
-- **글은 따로 켜지 않았으면 임시저장이 마지막 쓰기다.** 발행과 기존 글 수정은 사용자가 설정에서 켰고 이번 요청에서 말했을 때만 한다. 설정 파일은 건드리지 않는다. 분류는 설정 없이 바로 저장되므로 사용자가 요청한 것만 추가한다.
-- 예약 발행, 글과 초안의 삭제, 분류의 수정·삭제·순서 변경, 스킨·광고·계정 설정은 다루지 않는다. 비공식 쓰기 API도 쓰지 않는다.
+- **글은 따로 켜지 않았으면 임시저장이 마지막 쓰기다.** 발행과 기존 글 수정은 사용자가 설정에서 켰고 이번 요청에서 말했을 때만 한다. 댓글을 휴지통으로 옮기는 일도 켠 블로그에서 사용자가 고르고 동의한 것만 한다. 설정 파일은 건드리지 않는다. 분류는 설정 없이 바로 저장되므로 사용자가 요청한 것만 추가한다.
+- 예약 발행, 글과 초안의 삭제, 댓글의 완전 삭제와 작성자 차단, 분류의 수정·삭제·순서 변경, 스킨·광고·계정 설정은 다루지 않는다. 비공식 쓰기 API도 쓰지 않는다.
 - **자동저장은 한 칸이고 새 글을 입력하면 지워진다.** 남은 글이 발견되면 저장 시각을 알리고 묻는다. 요청에 "지워져도 된다"는 말이 이미 있으면 다시 묻지 않는다.
 - **저장이나 발행 결과가 불확실하면 다시 누르지 않는다.** 실제로 확인한 것만 했다고 말한다.
 - 기존 글의 본문과 새 썸네일은 한 번의 수정 요청에 담는다. 도구가 본문을 확인한 뒤 썸네일만 별도로 저장한다. 공개 카테고리에서 확인한 결과까지 보고한다.

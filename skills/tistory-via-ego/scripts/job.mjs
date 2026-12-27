@@ -17,6 +17,7 @@ import { checkArticle, checkSkin } from './frontend.mjs'
 import { allowed, applyEdit, checkOptions, confirmPost, planEdit, verifyCategoryCover } from './publish.mjs'
 import * as reader from './reader.mjs'
 import { comparePages, inspect, lighthouse } from './seo.mjs'
+import { codeOf, findComments, pickComments, trashComments } from './trash.mjs'
 import { writer } from './writer.mjs'
 
 const STEPS = ['compose', 'preview', 'save', 'publish']
@@ -554,15 +555,35 @@ const TASKS = {
     },
   ],
   // Gather public comments and keep the agent's estimates apart from the user's own verdicts.
+  // trash: without confirm, look the picked comments up and show them. With it, move them.
   comments: [
-    ['site', 'store', 'since', 'posts', 'model', 'guesses', 'labels', 'results'],
-    async ({ site, store, since, posts, model, guesses, labels, results }) => {
+    ['site', 'store', 'since', 'posts', 'model', 'guesses', 'labels', 'results', 'trash', 'confirm'],
+    async ({ site, store, since, posts, model, guesses, labels, results, trash, confirm }) => {
       check(store, '빠진 항목: store')
-      check([guesses, labels, results].filter(Boolean).length < 2, 'guesses, labels, results 중 하나만 쓰세요')
+      check([guesses, labels, results, trash].filter(Boolean).length < 2, 'guesses, labels, results, trash 중 하나만 쓰세요')
+      check(confirm === undefined || trash, 'confirm은 trash와 함께 씁니다')
       const box = new Box({ folder: store, blog: origin(site), since, posts })
       if (guesses) return { done: box.saveGuesses(model, guesses) }
       if (labels) return { done: box.saveLabels(labels) }
       if (results) return { results: box.results() }
+      if (trash) {
+        site = origin(site)
+        await allowed(site, 'comments')
+        const picked = pickComments(trash, box.comments())
+        const code = codeOf(site, picked)
+        if (confirm !== undefined && confirm !== code)
+          throw failure('확인을 받은 뒤 댓글이 달라졌습니다. confirm 없이 다시 실행해 새로 확인받으세요', 'CONFIRM_AGAIN')
+        return alone(site, () =>
+          reading('댓글 휴지통', async (p) => {
+            if (confirm === undefined) {
+              await findComments(p, site, picked)
+              return { done: '아직 옮기지 않았습니다. comments를 사용자에게 보여 주고 동의를 받으세요', comments: picked, confirm: code }
+            }
+            const moved = await trashComments(p, site, picked, (id) => box.trashed(id))
+            return { done: '댓글 ' + moved.length + '개를 휴지통으로 옮기고 댓글 휴지통에 있는 것을 확인했습니다', moved, restore: site + '/manage/comments/trash' }
+          }),
+        )
+      }
       const { read, left, added, target, failed } = await box.collect()
       return { read, left, added, target, ...(failed.length && { failed }), packet: await box.packet() }
     },

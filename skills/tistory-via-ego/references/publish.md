@@ -5,7 +5,7 @@
 사용자가 홈 폴더에 `.tistory-via-ego.json`을 만들고 쓸 블로그만 적는다.
 
 ```json
-{ "https://blog.example.invalid": { "publish": true, "edit": true } }
+{ "https://blog.example.invalid": { "publish": true, "edit": true, "comments": true } }
 ```
 
 설정이 켜져 있어도 이번 요청에 발행이나 수정하라는 말이 있을 때만 한다. 글쓰기나 임시저장 요청을 발행으로 넓혀 해석하지 않는다.

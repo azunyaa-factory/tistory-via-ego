@@ -20,6 +20,7 @@ Because it uses the same pages a person does, it is loosely coupled to Tistory. 
 | Compares text and photo order with both previews | Schedule posts, or delete posts and drafts |
 | Reopens the saved or published post and checks that nothing is missing | Change your skin, ads or blog settings |
 | Edits the wording, tables, title, category, tags and thumbnail of live posts, or replaces the whole body and its photos with a new manuscript | Change the visibility or date of live posts |
+| Moves comments you picked to Tistory's comment trash, after you confirm them again | Pick comments by score alone, delete them for good, or block writers |
 | Adds a category you ask for, first or last in its group, saved at once | Rename, reorder or delete existing categories |
 
 ## Choose where it stops
@@ -77,7 +78,7 @@ When changing a live post's body and cover together, the tool saves and verifies
 Both are off at first. To use them, create `.tistory-via-ego.json` in your home folder yourself and list the blog.
 
 ```json
-{ "https://blog.example.invalid": { "publish": true, "edit": true } }
+{ "https://blog.example.invalid": { "publish": true, "edit": true, "comments": true } }
 ```
 
 Posts are published privately unless you say public. You can also set the thumbnail, topic and comments. For a published post the agent can change wording, the whole body with its photos, title, category, tags, thumbnail, topic (public posts only) and comments. It backs up the original, shows you each change and applies it to the live post only after you agree. Visibility and the original date stay. Wording is not changed in posts that contain scripts or slides, because the HTML editor can damage them.
@@ -93,6 +94,8 @@ Posts are published privately unless you say public. You can also set the thumbn
 | The category page differs from what was expected after saving | **Do not run it again.** Check the category page yourself. |
 
 Alt text for uploaded photos cannot contain `"`, `&`, `<` or `>`, because Tistory escapes them twice. If you publish a saved draft yourself, check its featured image first.
+
+With `comments` on, comments you picked can be moved to the comment trash, where you can restore them.
 
 The skill also includes read-only tools for [archiving](skills/tistory-via-ego/references/data.md), [spotting comments that AI may have written](skills/tistory-via-ego/references/comments.md), [accessibility](skills/tistory-via-ego/references/frontend.md) and [SEO, ads and Lighthouse](skills/tistory-via-ego/references/seo.md).
 

@@ -24,7 +24,7 @@ import { openEditor, post } from './reader.mjs'
 import { writer } from './writer.mjs'
 
 const NAME = '.tistory-via-ego.json'
-const SWITCH = { publish: '발행', edit: '기존 글 수정' }
+const SWITCH = { publish: '발행', edit: '기존 글 수정', comments: '댓글 휴지통 이동' }
 /** The user writes this file. Nothing in the skill creates or changes it. */
 export async function allowed(site, what) {
   const text = await readFile(join(homedir(), NAME), 'utf8').catch(() => null)

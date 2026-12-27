@@ -5,6 +5,7 @@ import { isAbsolute } from 'node:path'
 const paths = {
   posts: 'posts',
   comments: 'comments',
+  trash: 'comments/trash',
   templates: 'templates',
   categories: 'category',
   statistics: 'statistics/blog',
@@ -14,7 +15,7 @@ export async function list(p, site, kind = 'posts', { page = 1, query = '', cate
   requireThat(Object.hasOwn(paths, kind), '지원하지 않는 목록')
   const path = '/manage/' + paths[kind],
     args = {}
-  if (['posts', 'comments', 'templates'].includes(kind)) args.page = natural(page)
+  if (['posts', 'comments', 'trash', 'templates'].includes(kind)) args.page = natural(page)
   if (query || category) requireThat(kind === 'posts', '글 검색에만 조건을 사용하세요')
   if (query) Object.assign(args, { searchKeyword: query, searchType: 'title' })
   if (category) args.category = natural(category)
@@ -63,7 +64,7 @@ export async function list(p, site, kind = 'posts', { page = 1, query = '', cate
           a = x.querySelector('.link_cont'),
           id = li.querySelector('input[type=checkbox]')?.id.replace(/\D/g, '')
         const info = all('.txt_info', x).map((y) => y.textContent.trim())
-        if (k === 'comments')
+        if (k === 'comments' || k === 'trash')
           return {
             id,
             postUrl: a?.href,
