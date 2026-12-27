@@ -47,5 +47,10 @@
 !/tools/check_release.mjs
 !/skills/tistory-via-ego/scripts/html.mjs
 !/skills/tistory-via-ego/scripts/archive.mjs
+!/skills/tistory-via-ego/scripts/comments.mjs
+!/skills/tistory-via-ego/scripts/examples.mjs
+!/skills/tistory-via-ego/scripts/screen.mjs
+!/skills/tistory-via-ego/scripts/trash.mjs
+!/skills/tistory-via-ego/references/comments.md
 !/skills/tistory-via-ego/scripts/frontend.mjs
 !/skills/tistory-via-ego/scripts/seo.mjs

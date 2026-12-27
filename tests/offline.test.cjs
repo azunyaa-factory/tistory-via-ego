@@ -329,3 +329,40 @@ test('a new category is checked and placed among the rows the page shows', () =>
   assert.equal(placeOf(rows, parseCategory({ name: '메모/흙' })).exists, false)
   assert.throws(() => placeOf(rows, parseCategory({ name: '없음/가' })), /상위 분류가 없습니다/)
 })
+
+test('comments are gathered, judged and compared with the user', async (t) => {
+  const d = await desk(t)
+  const real = globalThis.fetch
+  t.after(() => (globalThis.fetch = real))
+  const comment = (id, content, name) => ({
+    id, content, written: '2026. 1. 31. 10:00', isSecret: false, children: [],
+    writer: { name, role: 'user', homepage: '' },
+  })
+  const pages = {
+    '/sitemap.xml': '<loc>' + SITE + '/42</loc>',
+    '/42': '<meta property="og:title" content="분갈이"><div class="contents_style"><p>흙을 갈았다</p></div>',
+    '/m/api/42/comment': JSON.stringify({
+      data: { items: [comment(2, '흙을 가셨군요', '가'), { ...comment(1, '비밀', '나'), isSecret: true }], isLast: true },
+    }),
+  }
+  globalThis.fetch = async (url) => new Response(pages[url.slice(SITE.length)])
+  const base = { do: 'comments', site: SITE, store: 'store', since: '2026-01-01', posts: 10 }
+  const first = await d.run(base)
+  assert.deepEqual([first.ok, first.read, first.left, first.added], [true, 1, 0, 1])
+  assert.match(first.packet, /흙을 갈았다[^]*<댓글 id=2/)
+  assert.doesNotMatch(first.packet, /비밀\n/)
+  assert.equal((await d.run({ ...base, model: 'm', guesses: [{ id: 2, score: 70, why: '되풀이' }] })).ok, true)
+  assert.match((await d.run({ ...base, results: true })).results, /1\. 70 · id=2/)
+  assert.equal((await d.run({ ...base, labels: [{ id: 2, verdict: '사람', sure: '확실', why: '' }] })).ok, true)
+  assert.match((await d.run({ ...base, results: true })).results, /사람을 AI로 본 것 1개/)
+  for (const [extra, message] of [
+    [{ labels: [{ id: 9, verdict: 'AI', sure: '확실' }] }, /없는 번호: 9/],
+    [{ guesses: [], results: true }, /하나만/],
+    [{ store: undefined }, /빠진 항목: store/],
+    [{ posts: -1 }, /최근 글 수/],
+  ]) {
+    const r = await d.run({ ...base, ...extra })
+    assert.equal(r.ok, false)
+    assert.match(r.message, message)
+  }
+})
