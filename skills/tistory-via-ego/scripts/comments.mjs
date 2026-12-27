@@ -69,10 +69,13 @@ async function get(url) {
   }
 }
 
+// 비회원은 홈페이지가 'http://'로만 남는다. 이것으로 같은 사람이라고 볼 수 없다
+const site = (r) => (/^https?:\/\/./.test(r.home) ? r.home : '');
+
 function* flatten(post, items, now, parent = null) {
   for (const c of items) {
     const w = c.writer ?? {};
-    if (!c.isSecret) {
+    if (!c.isSecret && c.content !== '비밀댓글입니다.') { // 비회원의 비밀 댓글은 isSecret이 false로 온다
       yield { id: c.id, post, parent, written: when(c.written, now), owner: w.role === 'owner', name: w.name ?? '', home: w.homepage ?? '', text: c.content ?? '' };
     }
     yield* flatten(post, c.children ?? [], now, c.id);
@@ -200,8 +203,8 @@ export class Box {
         out.push(`${up ? `(${up.owner ? '글쓴이' : up.name}의 말 "${up.text}"에 단 답글)\n` : ''}<댓글 id=${r.id} 이름="${r.name}" 날짜=${r.written}>\n${r.text}\n</댓글>`);
       }
     }
-    const homes = new Set(todo.map((r) => r.home).filter(Boolean)), ids = new Set(todo.map((r) => r.id));
-    const others = all.filter((r) => homes.has(r.home) && !ids.has(r.id)).sort((a, b) => a.home.localeCompare(b.home) || b.id - a.id);
+    const homes = new Set(todo.map(site).filter(Boolean)), ids = new Set(todo.map((r) => r.id));
+    const others = all.filter((r) => homes.has(site(r)) && !ids.has(r.id)).sort((a, b) => a.home.localeCompare(b.home) || b.id - a.id);
     const count = {};
     const few = others.filter((r) => (count[r.home] = (count[r.home] ?? 0) + 1) <= 5);
     if (few.length) out.push('[같은 사람의 다른 댓글]\n' + few.map((r) => { const l = labels.get(r.id); return `- ${r.name} · 글 ${r.post} · ${r.written}${l ? ` · 사용자 판정 ${l.verdict}(${l.sure})` : ''} · ${r.text}`; }).join('\n'));
