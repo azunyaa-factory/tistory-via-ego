@@ -109,6 +109,12 @@ export class Box {
     const [head, ...lines] = fs.readFileSync(this.file(name), 'utf8').split(/\r?\n/).filter(Boolean).map((l) => l.split('\t'));
     return lines.map((l) => Object.fromEntries(head.map((h, i) => [h, l[i] ?? ''])));
   }
+  // 휴지통으로 옮긴 댓글. 다시 보여 주지 않는다. id를 주면 더한다
+  trashed(id) {
+    const ids = this.json('trashed.json', []);
+    if (id !== undefined) fs.writeFileSync(this.file('trashed.json'), JSON.stringify([...new Set([...ids, id])]));
+    return new Set(ids);
+  }
   append(name, rows) {
     const head = Object.keys(rows[0]);
     const old = fs.existsSync(this.file(name)) ? '' : head.join('\t') + '\n';
@@ -235,8 +241,8 @@ export class Box {
   }
 
   results() {
-    const known = this.comments(), guesses = this.guesses(), labels = this.labels();
-    const open = [...guesses.values()].filter((g) => !labels.has(Number(g.id))).sort((a, b) => b.score - a.score);
+    const known = this.comments(), guesses = this.guesses(), labels = this.labels(), gone = this.trashed();
+    const open = [...guesses.values()].filter((g) => !labels.has(Number(g.id)) && !gone.has(Number(g.id))).sort((a, b) => b.score - a.score);
     const lines = open.map((g, i) => { const r = known.get(Number(g.id)); return `${i + 1}. ${g.score} · id=${g.id} · ${r.name} · ${this.blog}/${r.post} · ${oneLine(r.text)} · 근거: ${g.why}`; });
     const match = [];
     for (const sure of ['확실', '짐작']) {

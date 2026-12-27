@@ -58,8 +58,9 @@ node tools/check_release.mjs
 - 블로그 주소 방식이 숫자면 글 주소 칸이 잠깁니다.
 - 미리보기는 한 번 더 그려질 때가 있고, 모바일로 바꾸면 다시 그려질 때도, 그대로 폭만 줄 때도 있습니다.
 
-댓글 판별(`comments.mjs`)은 로그인 없이 공개 주소의 JSON을 읽습니다. 화면을 조작하지 않는 예외이며 쓰기는 없습니다. [Claude 앱 확장](https://github.com/azunyaa-factory/tistory-comment-check)의 `server/comments.mjs`와 같은 파일이니 그쪽에서 고친 뒤 그대로 옮기세요.
+댓글 판별(`comments.mjs`)은 로그인 없이 공개 주소의 JSON을 읽습니다. 화면을 조작하지 않는 예외이며 쓰기는 없습니다. 고른 댓글을 휴지통으로 옮기는 일(`trash.mjs`)은 댓글 관리 화면의 버튼을 누릅니다. [Claude 앱 확장](https://github.com/azunyaa-factory/tistory-comment-check)의 `server/comments.mjs`, `server/screen.mjs`와 같은 파일이니 그쪽에서 고친 뒤 그대로 옮기세요.
 
+- 관리 화면의 휴지통 버튼은 확인 창 없이 바로 옮깁니다. 응원 댓글은 같은 자리의 버튼이 ‘삭제’이고 완전히 지우므로 누르지 않습니다.
 - `/m/api/글번호/comment`는 최신 댓글부터 20개씩 줍니다. 다음 쪽은 `?startId=`에 `nextId`를 넣어 읽습니다.
 - 여섯 편씩 동시에 읽으면 HTTP 429가 나왔습니다. 네 편씩으로 줄여도 수백 편을 읽을 때 한 번 나왔습니다.
 

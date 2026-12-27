@@ -47,6 +47,8 @@ const FILES = [
     'scripts/html.mjs',
     'scripts/archive.mjs',
     'scripts/comments.mjs',
+    'scripts/screen.mjs',
+    'scripts/trash.mjs',
     'scripts/frontend.mjs',
     'scripts/seo.mjs',
   ].map((path) => SKILL + path),
@@ -56,9 +58,15 @@ const FILES = [
 const ALLOWED_URLS = [
   '//github.com/citrolabs/ego-lite',
   '//github.com/azunyaa-factory/tistory-comment-check',
+  '//github.com/azunyaa-factory/tistory-via-ego',
+  // Fonts of the comment screen, which is served only on this computer.
+  '//fonts.googleapis.com/css2?family=Didact+Gothic',
+  '//cdn.jsdelivr.net/gh/fonts-archive/AritaDotum/',
   '//www.youtube.com/embed/',
   '//youtu.be/',
-].map((path) => 'https:' + path)
+]
+  .map((path) => 'https:' + path)
+  .concat('http:' + '//127.0.0.1')
 
 // Report only the rule and file name. Never echo suspect content.
 const RULES = {
