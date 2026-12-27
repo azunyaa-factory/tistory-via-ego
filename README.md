@@ -162,6 +162,7 @@ npx skills add azunyaa-factory/tistory-via-ego
 모두 읽기만 하며 블로그를 바꾸지 않습니다. 링크는 AI가 읽는 상세 지침입니다.
 
 - [글 보관과 검색](skills/tistory-via-ego/references/data.md): 내 글을 컴퓨터에 모아 두고 찾습니다.
+- [댓글 판별](skills/tistory-via-ego/references/comments.md): 새 댓글을 글 본문과 견주어 AI가 썼을 가능성이 높은 것을 골라 줍니다. "3번은 AI, 5번은 사람"처럼 알려 주면 다음 판단에 참고합니다. 결과는 추정이니 이것만 보고 지우지 마세요. Claude 앱만 쓴다면 [따로 나온 확장](https://github.com/azunyaa-factory/tistory-comment-check)이 더 쉽습니다.
 - [본문과 접근성 검사](skills/tistory-via-ego/references/frontend.md): 제목 구조, 사진 설명, 글자 대비를 봅니다.
 - [검색 노출·광고·속도 진단](skills/tistory-via-ego/references/seo.md): 스킨과 Lighthouse 결과를 분석합니다.
 

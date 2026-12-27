@@ -10,6 +10,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as archive from './archive.mjs'
 import { addCategory, parseCategory } from './category.mjs'
+import { Box } from './comments.mjs'
 import { failure, hash, origin, requireThat as check } from './common.mjs'
 import { compose, stable, validateDraft } from './draft.mjs'
 import { checkArticle, checkSkin } from './frontend.mjs'
@@ -552,6 +553,20 @@ const TASKS = {
       })
     },
   ],
+  // Gather public comments and keep the agent's estimates apart from the user's own verdicts.
+  comments: [
+    ['site', 'store', 'since', 'full', 'model', 'guesses', 'labels', 'results'],
+    async ({ site, store, since, full, model, guesses, labels, results }) => {
+      check(store, '빠진 항목: store')
+      check([guesses, labels, results].filter(Boolean).length < 2, 'guesses, labels, results 중 하나만 쓰세요')
+      const box = new Box({ folder: store, blog: origin(site), since })
+      if (guesses) return { done: box.saveGuesses(model, guesses) }
+      if (labels) return { done: box.saveLabels(labels) }
+      if (results) return { results: box.results() }
+      const { read, left, added, target, failed } = await box.collect({ full: full === true })
+      return { read, left, added, target, ...(failed.length && { failed }), packet: await box.packet() }
+    },
+  ],
   import: [['db', 'files'], archive.importPosts],
   find: [['db', 'site', ...FILTERS], archive.find],
   profile: [['db', 'site', 'samples', ...FILTERS], archive.profile],
@@ -598,7 +613,7 @@ const TASKS = {
     },
   ],
 }
-const PATHS = ['file', 'db', 'output', 'css', 'base', 'mobile', 'ads', 'body']
+const PATHS = ['file', 'db', 'store', 'output', 'css', 'base', 'mobile', 'ads', 'body']
 async function run(path) {
   const input = JSON.parse(await text(path))
   if (input.do === undefined) return write(input, path)
