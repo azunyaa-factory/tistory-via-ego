@@ -49,13 +49,13 @@
 **Claude Code**에서는 대화창에 이 한 줄을 입력합니다.
 
 ```text
-/plugin install tistory-via-ego --marketplace azucatoku/tistory-via-ego
+/plugin install tistory-via-ego --marketplace azunyaa-factory/tistory-via-ego
 ```
 
 **Codex를 비롯한 다른 AI**는 터미널에서 설치합니다. Node.js가 필요합니다.
 
 ```sh
-npx skills add azucatoku/tistory-via-ego
+npx skills add azunyaa-factory/tistory-via-ego
 ```
 
 <details>

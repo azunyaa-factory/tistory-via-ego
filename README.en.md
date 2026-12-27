@@ -41,13 +41,13 @@ You need Windows or macOS, an agent that supports skills such as Codex or Claude
 In Claude Code, install the plugin.
 
 ```text
-/plugin install tistory-via-ego --marketplace azucatoku/tistory-via-ego
+/plugin install tistory-via-ego --marketplace azunyaa-factory/tistory-via-ego
 ```
 
 For Codex and other agents, use Node.js in a terminal.
 
 ```sh
-npx skills add azucatoku/tistory-via-ego
+npx skills add azunyaa-factory/tistory-via-ego
 ```
 
 Or download `tistory-via-ego.zip` from the [latest release](../../releases/latest) and place the folder so that the entry point is `~/.codex/skills/tistory-via-ego/SKILL.md` for Codex or `~/.claude/skills/tistory-via-ego/SKILL.md` for Claude Code. For chats without skills, attach `tistory-via-ego-guide.md` for writing and review only. The detailed instructions are in Korean.
