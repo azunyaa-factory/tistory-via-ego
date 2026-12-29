@@ -154,7 +154,7 @@ test('incomplete, overloaded, or missing mobile media prevents saving', () => {
 function page(t, store = []) {
   const url = site + '/manage/newpost/?type=post'
   const dom = new JSDOM(
-    '<textarea class="textarea_tit"></textarea><div id="category-btn"><span class="mce-txt">카테고리</span></div><button id="editor-mode-layer-btn-open"><span class="mce-txt">HTML</span></button><div role="button" aria-label="첨부" data-width="0"></div><div role="button" aria-label="첨부"></div><iframe id="editor-tistory_ifr"></iframe><div class="cm-s-tistory-html CodeMirror"></div><a class="action" href="#">임시저장</a><a class="count"></a>\n0개의 파일을 업로드 중입니다.',
+    '<textarea class="textarea_tit"></textarea><div id="category-btn"><span class="mce-txt">카테고리</span></div><button id="editor-mode-layer-btn-open"><span class="mce-txt">HTML</span></button><div role="button" aria-label="첨부" data-width="0"><button data-width="0"></button></div><div role="button" aria-label="첨부"><button></button></div><iframe id="editor-tistory_ifr"></iframe><div class="cm-s-tistory-html CodeMirror"></div><a class="action" href="#">임시저장</a><a class="count"></a>\n0개의 파일을 업로드 중입니다.',
     { url, runScripts: 'outside-only' },
   )
   const w = dom.window,
@@ -897,7 +897,7 @@ function photoPage(t, { stuck = -1 } = {}) {
     },
   })
   p.click = async (s) => {
-    if (s === 'textarea.textarea_tit' || /첨부"\] >> nth=1$|"사진"/.test(s)) return {}
+    if (s === 'textarea.textarea_tit' || /첨부"\] > button >> nth=1$|"사진"/.test(s)) return {}
     const mode = s === 'button:has(> .mce-txt) >> nth=0' ? label.textContent : /^\.mce-text:text-is\("(HTML|기본모드)"\)$/.exec(s)?.[1]
     if (mode) {
       // The first click opens the mode list. The second one chooses.
