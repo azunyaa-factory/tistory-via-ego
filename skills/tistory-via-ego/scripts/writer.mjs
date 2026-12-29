@@ -619,7 +619,7 @@ export function writer(p, site, session = null, editId = null) {
     const content = () =>
       p.evaluate(() => document.querySelector('#editor-tistory_ifr').contentDocument.body.innerHTML)
     const old = await content()
-    await click(p, 'loc=role:button[name="더보기"]', '서식 메뉴 열기')
+    await click(p, '#more-plugin-btn-open', '서식 메뉴 열기')
     await click(p, 'text="서식"', '저장된 서식 조회')
     check(safeName(name) && !name.includes('"'), '서식명 확인')
     await p.waitForSelector('a.link_info', timeout)
@@ -688,7 +688,8 @@ export function writer(p, site, session = null, editId = null) {
       })
     // The editor keeps hidden copies of its toolbar. Asking for the button by role reads the whole
     // page each time, which can hang while embedded videos load.
-    const attach = '[role=button][aria-label="첨부"]'
+    // Press the button inside the labelled box. Ego 0.6.6 takes it for a cover over the box.
+    const attach = '[role=button][aria-label="첨부"] > button'
     const at = await p.evaluate(
       (s) => [...document.querySelectorAll(s)].findIndex((b) => b.offsetWidth),
       attach,
